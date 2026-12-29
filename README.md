@@ -1,69 +1,37 @@
-# lastz
+# LASTZ
 
-`lastz` packages the complete LASTZ 1.04.60 command-line release for TAFFISH.
+LASTZ aligns pairs of DNA sequences and reports the matches in formats such as MAF.
 
-## Package Identity
+> If you use TAFFISH in your research, please [cite the TAFFISH paper](https://doi.org/10.1093/bioinformatics/btag825).
 
-- command: `taf-lastz`
-- kind: `tool`
-- version: `1.04.60-r1`
-- image: `ghcr.io/taffish/lastz:1.04.60-r1`
-- native platforms: `linux/amd64`, `linux/arm64`
-- TAFFISH app license: Apache-2.0
-- upstream release: <https://github.com/lastz/lastz/releases/tag/1.04.60>
+**TAFFISH Tool** · `lastz` · `1.04.60-r1` · [Upstream](https://github.com/lastz/lastz) · [TAFFISH Hub](https://taffish.github.io/en/apps/lastz/1.04.60-r1/)
 
-This upstream update fixes the `--masking` / `--segments` crash and carries
-upstream compiler/build-system improvements. The packaging does not patch
-LASTZ's C alignment algorithms or alter its default parameters.
-
-## Scope
-
-The image contains the four upstream binaries:
-
-- `lastz`: standard integer-scoring build
-- `lastz_D`: floating-point scoring build
-- `lastz_32`: special build for targets up to about 4.3 Gbp
-- `lastz_40`: experimental special build for very large target indexing
-
-It also retains all 22 executable upstream scripts from `tools/` and
-`tabular_tools/`, plus their support modules. Important helpers include:
-
-- `lav_sort.py`, `maf_sort.py`, `axt_compare.py`, `gfa_compare.py`, and
-  `lav_compare.py`
-- `build_fasta_hsx.py`, `pick_from_fasta_hsx.py`, and the HSX support modules
-- `tabular_to_maf.py` and the general-tabular support modules
-- FASTA fragmentation/masking, masking-interval, qdna, score, and quantum-code
-  utilities
-
-LASTZ itself is a finite CLI application. Its official manual recommends
-[GMAJ](https://globin.bx.psu.edu/dist/gmaj/), a separate Java MAF viewer.
-The official GMAJ archive, JAR and documentation were inspected, but an
-explicit redistribution grant was not found; its binary contains an
-all-rights-reserved notice. GMAJ is therefore not bundled pending license
-clarification. LASTZ's MIT license is not assumed to cover that separate
-program. Export standard MAF and open it in a separately licensed/installed
-viewer. No GUI runtime is claimed or tested in this package.
-
-This package starts no browser service, daemon, listener or GPU/device
-session. KegAlign and SegAlign are separate GPU aligner implementations, not
-entry points in the packaged LASTZ source release.
+**[Installation](#installation) · [Quick Start](#quick-start) · [Usage](#usage) · [Inputs and Outputs](#inputs-and-outputs) · [Technical Details](#technical-details) · [Citation](#license-and-citation)**
 
 ## Installation
 
-Install the latest published release:
+New to TAFFISH? [Install TAFFISH](https://github.com/taffish/taffish-docs/blob/main/en/quick-start.en.md#install-taffish) and prepare a supported container backend first.
+
+Container platforms: `linux/amd64`, `linux/arm64`.
 
 ```sh
 taf update
-taf install lastz
-```
-
-After this candidate is published, select its immutable identity explicitly:
-
-```sh
 taf install lastz 1.04.60-r1
 ```
 
-## Main Commands
+## Quick Start
+
+Place the target and query FASTA files `target.fa` and `query.fa` in the working directory. Use a fresh output path because the shell replaces existing files.
+
+```sh
+taf-lastz-v1.04.60-r1 lastz target.fa query.fa --format=maf > target-vs-query.maf
+```
+
+Inspect `target-vs-query.maf` for the reported alignment blocks.
+
+## Usage
+
+### Main Commands
 
 Use an explicit packaged command for normal work:
 
@@ -99,7 +67,7 @@ taf-lastz lastz "'reference with spaces.fa'" query.fa \
 This syntax was tested through the real wrapper. Merely passing a
 normally shell-quoted path loses its boundary in this command mode.
 
-## Helper Examples
+### Helper Examples
 
 ```sh
 taf-lastz lav_sort.py --key=beg1 < input.lav > sorted.lav
@@ -112,6 +80,30 @@ taf-lastz tabular_to_maf.py --sequences=reference.fa \
 
 The helpers are already executable on the container `PATH`; users do not need
 `install_py.py` for ordinary wrapper use.
+
+### Retained Python 3 Compatibility Repairs
+
+The historical 1.04.52-r1 smoke compilation attempted to create `__pycache__` under
+`/opt/lastz/share/lastz` and failed on a read-only Apptainer SIF. r1 also
+contained build-time bytecode in that tree. r2 validates all 23 Python sources
+through a disposable cache and ships no image-root `__pycache__`.
+
+The Debian 12 runtime uses Python 3.11. The retained strict package patch updates two legacy
+`MutableMapping` imports, restores the documented plain/gzip FASTA and 2bit
+paths in `tabular_to_maf.py`, and converts six invalid Python 3 string
+exceptions in `expand_scores_file.py` to `ValueError` without changing valid
+score-file output. It also repairs Python 3 binary I/O in the HSX writer/reader
+and both qdna output modes. Normal helper imports suppress bytecode writes;
+the explicit compilation smoke still proves all 23 sources through its unique
+temporary cache.
+
+### TAFFISH help
+
+```sh
+taf-lastz-v1.04.60-r1 --help
+```
+
+See [this release on TAFFISH Hub](https://taffish.github.io/en/apps/lastz/1.04.60-r1/) for the original help and, where available, structured guides, parameters and command previews.
 
 ## Inputs and Outputs
 
@@ -130,7 +122,89 @@ writes under `/opt`, `/usr`, or image-internal `/var/lib`. The smoke sends
 explicit Python bytecode checks to a unique disposable `/tmp` cache and leaves
 the packaged helper tree unchanged.
 
-## Backend and Mount Matrix
+## Technical Details
+
+Release: [v1.04.60-r1](https://github.com/taffish/lastz/tree/v1.04.60-r1) · [Package manifest](https://github.com/taffish/lastz/blob/5105dddc7d398bef7d42887d73b1e0d39ebb0da5/taffish.toml) · Image: `ghcr.io/taffish/lastz:1.04.60-r1`
+
+<details>
+<summary>Package overview</summary>
+
+`lastz` packages the complete LASTZ 1.04.60 command-line release for TAFFISH.
+
+</details>
+
+<details>
+<summary>Package Identity</summary>
+
+- command: `taf-lastz`
+- kind: `tool`
+- version: `1.04.60-r1`
+- image: `ghcr.io/taffish/lastz:1.04.60-r1`
+- native platforms: `linux/amd64`, `linux/arm64`
+- TAFFISH app license: Apache-2.0
+- upstream release: <https://github.com/lastz/lastz/releases/tag/1.04.60>
+
+This upstream update fixes the `--masking` / `--segments` crash and carries
+upstream compiler/build-system improvements. The packaging does not patch
+LASTZ's C alignment algorithms or alter its default parameters.
+
+</details>
+
+<details>
+<summary>Scope</summary>
+
+The image contains the four upstream binaries:
+
+- `lastz`: standard integer-scoring build
+- `lastz_D`: floating-point scoring build
+- `lastz_32`: special build for targets up to about 4.3 Gbp
+- `lastz_40`: experimental special build for very large target indexing
+
+It also retains all 22 executable upstream scripts from `tools/` and
+`tabular_tools/`, plus their support modules. Important helpers include:
+
+- `lav_sort.py`, `maf_sort.py`, `axt_compare.py`, `gfa_compare.py`, and
+  `lav_compare.py`
+- `build_fasta_hsx.py`, `pick_from_fasta_hsx.py`, and the HSX support modules
+- `tabular_to_maf.py` and the general-tabular support modules
+- FASTA fragmentation/masking, masking-interval, qdna, score, and quantum-code
+  utilities
+
+LASTZ itself is a finite CLI application. Its official manual recommends
+[GMAJ](https://globin.bx.psu.edu/dist/gmaj/), a separate Java MAF viewer.
+The official GMAJ archive, JAR and documentation were inspected, but an
+explicit redistribution grant was not found; its binary contains an
+all-rights-reserved notice. GMAJ is therefore not bundled pending license
+clarification. LASTZ's MIT license is not assumed to cover that separate
+program. Export standard MAF and open it in a separately licensed/installed
+viewer. No GUI runtime is claimed or tested in this package.
+
+This package starts no browser service, daemon, listener or GPU/device
+session. KegAlign and SegAlign are separate GPU aligner implementations, not
+entry points in the packaged LASTZ source release.
+
+</details>
+
+<details>
+<summary>Installation notes and alternatives</summary>
+
+Install the latest published release:
+
+```sh
+taf update
+taf install lastz
+```
+
+To select this immutable release explicitly:
+
+```sh
+taf install lastz 1.04.60-r1
+```
+
+</details>
+
+<details>
+<summary>Backend and Mount Matrix</summary>
 
 Both declared image platforms are native builds; neither is described as the
 other architecture under emulation.
@@ -145,7 +219,10 @@ Keep output under the current directory when possible. If an output must live
 outside it, add a separate writable bind. Paths embedded in HSX files or other
 control files must match the paths visible inside the container.
 
-## Resources and Offline Operation
+</details>
+
+<details>
+<summary>Resources and Offline Operation</summary>
 
 This app has no downloadable database, model, taxonomy, persistent cache, or
 resource catalog. References and scoring resources are scientific inputs
@@ -189,38 +266,10 @@ when using files in the current directory. Missing resources fail rather
 than downloading. These are sharing mechanics, not validation of a specific
 production assembly or its license.
 
-## Retained Python 3 Compatibility Repairs
+</details>
 
-The historical 1.04.52-r1 smoke compilation attempted to create `__pycache__` under
-`/opt/lastz/share/lastz` and failed on a read-only Apptainer SIF. r1 also
-contained build-time bytecode in that tree. r2 validates all 23 Python sources
-through a disposable cache and ships no image-root `__pycache__`.
-
-The Debian 12 runtime uses Python 3.11. The retained strict package patch updates two legacy
-`MutableMapping` imports, restores the documented plain/gzip FASTA and 2bit
-paths in `tabular_to_maf.py`, and converts six invalid Python 3 string
-exceptions in `expand_scores_file.py` to `ValueError` without changing valid
-score-file output. It also repairs Python 3 binary I/O in the HSX writer/reader
-and both qdna output modes. Normal helper imports suppress bytecode writes;
-the explicit compilation smoke still proves all 23 sources through its unique
-temporary cache.
-
-## Troubleshooting
-
-- If an input path is interpreted as a command, use the explicit
-  `taf-lastz lastz target query ...` form.
-- If a command begins with an option, use `taf-lastz -- --help` or another
-  appropriate default-command invocation.
-- If a file outside the current directory is missing, add the matching
-  backend-specific read-only bind and keep embedded paths container-visible.
-- Use `lastz_32` or `lastz_40` only for the documented coordinate-range need;
-  upstream describes `lastz_40` as experimental.
-- Upstream `lastz --version` and `lastz --help` intentionally exit 1, even
-  when they print valid information. For scripting, upstream also provides
-  `--version:noerror`. Other non-zero helper/aligner exits are failures;
-  inspect stderr and user-selected output before changing parameters.
-
-## Testing and Release Boundary
+<details>
+<summary>Testing and Release Boundary</summary>
 
 Metadata smoke verifies the four binaries, the full helper surface, all 23
 Python sources, read-only-safe bytecode compilation, all principal alignment
@@ -241,10 +290,35 @@ These are packaging and tiny functional checks, not scientific validation for
 production genome-alignment parameters. See release.md for actual evidence
 and any untested platform/backend combinations.
 
+</details>
+
+## Troubleshooting
+
+- If an input path is interpreted as a command, use the explicit
+  `taf-lastz lastz target query ...` form.
+- If a command begins with an option, use `taf-lastz -- --help` or another
+  appropriate default-command invocation.
+- If a file outside the current directory is missing, add the matching
+  backend-specific read-only bind and keep embedded paths container-visible.
+- Use `lastz_32` or `lastz_40` only for the documented coordinate-range need;
+  upstream describes `lastz_40` as experimental.
+- Upstream `lastz --version` and `lastz --help` intentionally exit 1, even
+  when they print valid information. For scripting, upstream also provides
+  `--version:noerror`. Other non-zero helper/aligner exits are failures;
+  inspect stderr and user-selected output before changing parameters.
+
 ## License and Citation
+
+TAFFISH packaging: `Apache-2.0`.
+
+Upstream license information: MIT.
 
 TAFFISH packaging is Apache-2.0. Upstream LASTZ is MIT-licensed. The upstream
 reference is:
 
 Harris RS (2007). *Improved pairwise alignment of genomic DNA*. Ph.D. thesis,
 Pennsylvania State University.
+
+### Citing TAFFISH
+
+Han K et al. [TAFFISH: shell-native command-level reproducibility for bioinformatics](https://doi.org/10.1093/bioinformatics/btag825). *Bioinformatics*. 2026;42(12):btag825.
