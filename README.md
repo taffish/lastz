@@ -8,6 +8,16 @@ LASTZ aligns pairs of DNA sequences and reports the matches in formats such as M
 
 **[Installation](#installation) · [Quick Start](#quick-start) · [Usage](#usage) · [Inputs and Outputs](#inputs-and-outputs) · [Technical Details](#technical-details) · [Citation](#license-and-citation)**
 
+## What's Included
+
+LASTZ 1.04.60 provides four alignment builds and 22 executable helpers.
+
+- `lastz` uses integer scores by default. `lastz_D` uses floating-point scores.
+- `lastz_32` handles targets up to about 4.3 Gbp. `lastz_40` is experimental and supports larger targets.
+- Helper examples include `build_fasta_hsx.py` and `pick_from_fasta_hsx.py` for indexed sequences, `lav_sort.py` and `maf_sort.py` for sorting, and `tabular_to_maf.py` for conversion.
+
+The GMAJ alignment viewer is separate.
+
 ## Installation
 
 New to TAFFISH? [Install TAFFISH](https://github.com/taffish/taffish-docs/blob/main/en/quick-start.en.md#install-taffish) and prepare a supported container backend first.
