@@ -8,7 +8,7 @@ LASTZ is developed by the [LASTZ project](https://github.com/lastz/lastz). [TAFF
 
 **TAFFISH Tool** · `lastz` · `1.04.60-r1`
 
-📖 **Documentation** — Find installation instructions and package help on [TAFFISH Hub](https://taffish.github.io/en/apps/lastz/1.04.60-r1/).\
+📖 **Usage guide** — See how to install and use this version on [TAFFISH Hub](https://taffish.github.io/en/apps/lastz/1.04.60-r1/).\
 📦 **Container images** — Available on [Docker Hub](https://hub.docker.com/r/taffish/lastz) and [GHCR](https://github.com/taffish/lastz/pkgs/container/lastz).
 
 **[Installation](#installation) · [Quick Start](#quick-start) · [Usage](#usage) · [Inputs and Outputs](#inputs-and-outputs) · [Technical Details](#technical-details) · [Citation](#license-and-citation)**
